@@ -1,0 +1,95 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard Admin - Global Corp{% endblock %}
+
+{% block admin_content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1 style="margin: 0;">{{ _('dashboard') }}</h1>
+</div>
+
+<!-- Cartes de statistiques globales -->
+<div class="stats-grid"
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div class="card stat-card"
+        style="text-align: center; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.9em;">{{ _('total_users') }}</h3>
+        <div class="value" style="font-size: 2.2em; font-weight: bold; color: var(--primary); margin-top: 10px;">{{
+            total_users }}</div>
+    </div>
+    <div class="card stat-card"
+        style="text-align: center; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.9em;">{{ _('total_articles') }}</h3>
+        <div class="value" style="font-size: 2.2em; font-weight: bold; color: var(--primary); margin-top: 10px;">{{
+            total_articles }}</div>
+    </div>
+    <div class="card stat-card"
+        style="text-align: center; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid var(--secondary);">
+        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.9em;">{{ _('waiting_validation') }}</h3>
+        <div class="value" style="font-size: 1.8em; font-weight: bold; color: var(--secondary); margin-top: 10px;">{{
+            articles_en_attente }}</div>
+    </div>
+    <div class="card stat-card"
+        style="text-align: center; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.9em;">{{ _('total_sales') }}</h3>
+        <div class="value" style="font-size: 1.8em; font-weight: bold; color: var(--primary); margin-top: 10px;">${{
+            "{:,.2f}".format(total_ventes) }}</div>
+    </div>
+</div>
+
+<!-- Graphiques de données interactifs -->
+<div class="charts-container"
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px;">
+    <div class="card chart-box" style="padding: 25px; border-radius: 15px;">
+        <h3 style="margin-top: 0; color: var(--text-dark); margin-bottom: 20px;">Répartition Utilisateurs</h3>
+        <canvas id="usersChart"></canvas>
+    </div>
+    <div class="card chart-box" style="padding: 25px; border-radius: 15px;">
+        <h3 style="margin-top: 0; color: var(--text-dark); margin-bottom: 20px;">Catalogue par Catégorie</h3>
+        <canvas id="categoriesChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chargement de Chart.js pour les graphiques -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Initialisation du graphique Doughnut pour les utilisateurs
+    fetch('{{ url_for("admin.api_stats_users") }}')
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('usersChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.data,
+                        backgroundColor: ['#4FACFE', '#00F2FE', '#000000', '#F093FB'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: { responsive: true, cutout: '75%', plugins: { legend: { position: 'bottom', labels: { padding: 20 } } } }
+            });
+        });
+
+    // Initialisation du graphique Pie pour les catégories
+    fetch('{{ url_for("admin.api_stats_categories") }}')
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('categoriesChart'), {
+                type: 'pie',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.data,
+                        backgroundColor: ['#FF6B6B', '#4ECDC4', '#FFE66D', '#292F36', '#FF8C42', '#778BEB', '#F19066'],
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { padding: 20 } } } }
+            });
+        });
+</script>
+{% endblock %}

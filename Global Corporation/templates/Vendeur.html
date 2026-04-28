@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('seller') }} - Global Corp{% endblock %}
+
+{% block content %}
+<main class="grid"
+    style="padding: 0 5%; gap: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));">
+    <!-- Formulaire de publication d'annonce -->
+    <div class="card" style="margin: 0; padding: 25px;">
+        <h2 style="color: var(--primary); margin-top: 0;">{{ _('publish') }}</h2>
+        <form action="{{ url_for('stock.vendeur') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Nom du produit -->
+            <input type="text" name="name" placeholder="Titre de l'annonce" required
+                style="width: 100%; margin-bottom: 15px; padding: 12px; border-radius: 8px;">
+            <!-- Prix de vente -->
+            <input type="number" name="price" placeholder="Prix souhaité ($)" required
+                style="width: 100%; margin-bottom: 15px; padding: 12px; border-radius: 8px;">
+            <!-- Description détaillée -->
+            <textarea name="description" placeholder="Description complète (état, caractéristiques...)" required
+                style="width: 100%; height: 120px; margin-bottom: 15px; padding: 12px; border-radius: 8px;"></textarea>
+
+            <!-- Sélection de la catégorie -->
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Catégorie :</label>
+            <input type="text" name="category_name" placeholder="Nom de la catégorie" required
+                style="width: 100%; margin-bottom: 15px; padding: 12px; border-radius: 8px;">
+
+            <!-- Téléchargement de l'image -->
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Photo représentative :</label>
+            <input type="file" name="image" accept="image/*" required style="width: 100%; margin-bottom: 20px;">
+
+            <!-- Bouton de soumission -->
+            <button type="submit" class="btn primary-btn"
+                style="width: 100%; padding: 15px; font-size: 1.1em; border-radius: 10px;">{{ _('publish') }}</button>
+            <p
+                style="font-size: 0.85em; color: var(--text-muted); margin-top: 15px; font-style: italic; text-align: center;">
+                "Faites vos ventes discrètement, sûrement et en toute sécurité avec Global Corporation."
+            </p>
+        </form>
+    </div>
+
+    <!-- Liste des articles déjà publiés par le vendeur -->
+    <div class="card" style="margin: 0; padding: 25px;">
+        <h2 style="color: var(--primary); margin-top: 0;">{{ _('my_articles') }}</h2>
+        <div class="item-list" style="display: flex; flex-direction: column; gap: 15px;">
+            {% if articles %}
+            {% for article in articles %}
+            <div class="item-card card"
+                style="display: flex; gap: 15px; align-items: center; padding: 10px; transition: transform 0.2s;">
+                <img src="{{ url_for('static', filename='uploads/' + article.image_url) if article.image_url else 'https://via.placeholder.com/80' }}"
+                    style="width: 80px; height: 80px; border-radius: 10px; object-fit: cover;">
+                <div style="flex: 1;">
+                    <h4 style="margin: 0; font-size: 1.1em;">{{ article.name }}</h4>
+                    <p class="price" style="margin: 5px 0; font-weight: bold; color: var(--secondary);">
+                        {{ article.display_price }} $
+                    </p>
+                    <!-- Badge de statut dynamique -->
+                    <span
+                        class="badge {% if article.status == 'disponible' %}badge-success{% elif article.status == 'vendu' %}badge-error{% else %}badge-warning{% endif %}"
+                        style="padding: 4px 10px; border-radius: 20px; font-size: 0.8em; font-weight: bold;">
+                        {{ article.status|upper }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="text-align: center; color: var(--text-muted); padding: 50px;">Aucun article publié pour le moment.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</main>
+{% endblock %}

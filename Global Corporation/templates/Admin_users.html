@@ -1,0 +1,69 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Gestion Utilisateurs - Global Corp{% endblock %}
+
+{% block admin_content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+    <h2 style="margin: 0;">{{ _('users') }}</h2>
+    {% if current_user.role == 'superadmin' %}
+    <!-- Nettoyage des comptes inactifs / tests -->
+    <form action="{{ url_for('admin.cleanup_users') }}" method="POST"
+        onsubmit="return confirm('Confirmer la suppression ?')">
+        <button type="submit" class="btn secondary-btn">🧹 {{ _('cleanup') }}</button>
+    </form>
+    {% endif %}
+</div>
+
+<!-- Tableau récapitulatif des utilisateurs -->
+<div class="card" style="padding: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead style="background: rgba(0,0,0,0.02); border-bottom: 1px solid rgba(0,0,0,0.05);">
+            <tr>
+                <th style="padding: 15px;">{{ _('identity') }}</th>
+                <th style="padding: 15px;">Contact</th>
+                <th style="padding: 15px;">Role / {{ _('status') }}</th>
+                <th style="padding: 15px; text-align: right;">{{ _('actions') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            {% if user.id != current_user.id %}
+            <tr style="border-bottom: 1px solid rgba(0,0,0,0.02);">
+                <td style="padding: 15px; display: flex; align-items: center; gap: 15px;">
+                    <img src="{{ url_for('static', filename='uploads/' + user.profile_picture) if user.profile_picture else 'https://via.placeholder.com/40' }}"
+                        style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                    <div>
+                        <b style="display: block;">{{ user.username }}</b>
+                        <small style="color: var(--text-muted);">{{ user.prenom }} {{ user.nom }}</small>
+                    </div>
+                </td>
+                <td style="padding: 15px;">
+                    <small style="display: block;">📧 {{ user.email or 'N/A' }}</small>
+                    <small style="display: block;">📱 {{ user.phone or 'N/A' }}</small>
+                </td>
+                <td style="padding: 15px;">
+                    <span class="badge"
+                        style="background: var(--primary-light); color: var(--primary); margin-right: 5px;">{{
+                        user.role|upper }}</span>
+                    <span class="badge {% if user.is_active %}badge-success{% else %}badge-error{% endif %}">
+                        {{ _('active') if user.is_active else _('banned') }}
+                    </span>
+                </td>
+                <td style="padding: 15px; text-align: right;">
+                    <!-- Action réversible de bannissement -->
+                    <form action="{{ url_for('admin.toggle_user', user_id=user.id) }}" method="POST"
+                        style="display:inline; background: none; box-shadow: none; padding: 0;">
+                        <button type="submit"
+                            class="btn {% if user.is_active %}secondary-btn{% else %}primary-btn{% endif %}"
+                            style="padding: 6px 15px; font-size: 13px;">
+                            {% if user.is_active %}{{ _('ban') }}{% else %}{{ _('reactivate') }}{% endif %}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

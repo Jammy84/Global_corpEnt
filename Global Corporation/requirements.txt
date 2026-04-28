@@ -1,0 +1,10 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Werkzeug
+waitress
+Flask-WTF
+python-dotenv
+Flask-Mail
+SQLAlchemy
+Flask-Migrate

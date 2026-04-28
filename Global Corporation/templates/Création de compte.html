@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Inscription - AutoMarket</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="{{ current_theme }}">
+    <form action="{{ url_for('auth.register') }}" method="POST" enctype="multipart/form-data" class="card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="GOBAL CORPORATION" style="width: 80px;"
+                onerror="this.src='https://via.placeholder.com/80?text=GC'">
+        </div>
+        <h2>{{ _('register') }}</h2>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="flashes error">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <div class="grid">
+            <input class="full" type="password" placeholder="{{ _('password') }}" name="password" required>
+
+            <input placeholder="{{ _('nom') }}" name="nom" required>
+            <input placeholder="{{ _('post_nom') }}" name="post_nom" required>
+            <input placeholder="{{ _('prenom') }}" name="prenom" required>
+
+            <input placeholder="{{ _('phone') }}" name="phone" required>
+            <input placeholder="{{ _('email') }}" type="email" name="email" class="full" required>
+
+            <input placeholder="{{ _('ville') }}" name="ville" required>
+            <input placeholder="{{ _('nationalite') }}" name="nationalite" required>
+
+            <label class="full" style="margin-top: 10px;">{{ _('profile_pic') }} :</label>
+            <input class="full" type="file" name="profile_picture" accept="image/*">
+        </div>
+
+        <button type="submit" class="primary-btn" id="submitBtn" disabled style="opacity: 0.6; cursor: not-allowed;">{{
+            _('signup') }}</button>
+        <div style="margin-top: 15px; text-align: center;">
+            <a href="{{ url_for('auth.login') }}">{{ _('already_account') }}</a>
+        </div>
+    </form>
+
+    <!-- Modal des Conditions d'Utilisation -->
+    <div class="modal-overlay active" id="tosModal">
+        <div class="modal-content">
+            <h3>{{ _('tos') }}</h3>
+            <div class="tos-text">
+                <p>{{ _('subtitle') }}</p>
+                <p>{{ _('tagline') }}</p>
+            </div>
+            <div class="modal-actions">
+                <button class="secondary-btn" id="btnReject" type="button">{{ _('reject') }}</button>
+                <button class="primary-btn" id="btnAccept" type="button">{{ _('accept') }}</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const modal = document.getElementById("tosModal");
+            const btnAccept = document.getElementById("btnAccept");
+            const btnReject = document.getElementById("btnReject");
+            const submitBtn = document.getElementById("submitBtn");
+
+            // Check if ToS already accepted
+            if (localStorage.getItem('tos_accepted_globalcorp') === 'true') {
+                modal.classList.remove("active");
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+                submitBtn.style.cursor = "pointer";
+            }
+
+            btnAccept.addEventListener("click", function () {
+                localStorage.setItem('tos_accepted_globalcorp', 'true');
+                modal.classList.remove("active");
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+                submitBtn.style.cursor = "pointer";
+            });
+
+            btnReject.addEventListener("click", function () {
+                window.location.href = "{{ url_for('index') }}"; // Retour à l'accueil
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Corp - Mode</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="{{ current_theme }}">
+    <div class="card" style="text-align: center;">
+        <h2>{{ _('role_choice_msg') }}</h2>
+        <div class="grid" style="display: grid; gap: 15px; margin: 20px 0;">
+            <a href="{{ url_for('set_session_role', role='buyer') }}" class="btn primary-btn">{{ _('buyer') }}</a>
+            <a href="{{ url_for('set_session_role', role='seller') }}" class="btn secondary-btn">{{ _('seller') }}</a>
+            {% if current_user.role in ['admin', 'superadmin'] %}
+            <a href="{{ url_for('set_session_role', role='admin') }}" class="btn"
+                style="background: var(--secondary); color: white;">{{ _('admin') }}</a>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('auth.logout') }}"
+            style="font-size: 0.9em; color: var(--primary); text-decoration: none;">{{ _('logout') }}</a>
+    </div>
+</body>
+
+</html>

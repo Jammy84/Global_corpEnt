@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Sales</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI}
+body{background:linear-gradient(135deg,#1f4037,#99f2c8);padding:15px}
+.card{background:#fff;border-radius:14px;padding:15px;max-width:1200px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.top{display:flex;justify-content:space-between;align-items:center}
+input,select{padding:6px;border-radius:6px;border:1px solid #ccc}
+.search{margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #ddd;padding:6px;text-align:center}
+th{background:#f2f2f2}
+canvas{max-width:600px;margin:20px auto}
+@media(max-width:900px){table{font-size:10px}}
+a{display:block;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<div class="top">
+<h2 id="title">Gestion des Ventes</h2>
+<select onchange="setLang(this.value)">
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+</div>
+
+<div class="search">
+<input id="search" onkeyup="filter()" placeholder="Rechercher une vente...">
+</div>
+
+<table id="t">
+<tr>
+<th id="h1">N°</th>
+<th id="h2">Article</th>
+<th id="h3">Détail</th>
+<th id="h4">Prix</th>
+<th id="h5">Date</th>
+<th id="h6">Libellé</th>
+<th id="h7">Lieu</th>
+<th id="h8">Vendeur</th>
+<th id="h9">Acheteur</th>
+</tr>
+
+<tr>
+<td>001</td><td>Corolla</td><td>2018 Full option</td><td>$6500</td>
+<td>06/02/26</td><td>Vente voiture</td><td>Lubumbashi</td><td>Jean</td><td>Paul</td>
+</tr>
+
+<tr>
+<td>002</td><td>Pneu</td><td>Michelin x4</td><td>$300</td>
+<td>05/02/26</td><td>Accessoire</td><td>Kolwezi</td><td>Marie</td><td>Anne</td>
+</tr>
+
+</table>
+
+<canvas id="bar"></canvas>
+
+<a href="Administrateur.html" id="back"> Retour</a>
+
+</div>
+
+<script>
+/* Recherche */
+function filter(){
+let f=search.value.toLowerCase();
+document.querySelectorAll("#t tr:not(:first-child)").forEach(r=>{
+r.style.display=r.innerText.toLowerCase().includes(f)?"":"none";
+});
+}
+
+/* Langue */
+const t={
+fr:["Gestion des Ventes","Rechercher une vente...","N°","Article","Détail","Prix","Date","Libellé","Lieu","Vendeur","Acheteur","⬅ Retour"],
+en:["Sales Management","Search sale...","No","Item","Details","Price","Date","Label","Location","Seller","Buyer","⬅ Back"]
+};
+function setLang(l){
+title.innerText=t[l][0];
+search.placeholder=t[l][1];
+[h1,h2,h3,h4,h5,h6,h7,h8,h9].forEach((e,i)=>e.innerText=t[l][i+2]);
+back.innerText=t[l][11];
+}
+
+/* Histogramme */
+new Chart(document.getElementById("bar"),{
+type:'bar',
+data:{
+labels:["Corolla","Pneu"],
+datasets:[{
+label:"Ventes ($)",
+data:[6500,300],
+backgroundColor:"#2e7d32"
+}]
+}
+});
+</script>
+
+</body>
+</html>

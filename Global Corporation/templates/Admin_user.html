@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Users</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI}
+body{background:linear-gradient(135deg,#1f4037,#99f2c8);padding:15px}
+.card{background:#fff;border-radius:14px;padding:15px;max-width:1200px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.top{display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+th,td{border:1px solid #ddd;padding:5px;text-align:center}
+.btn{border:none;color:#fff;padding:4px 6px;border-radius:6px;font-size:11px}
+.add{background:#2e7d32}.edit{background:#1976d2}.del{background:#c62828}
+canvas{max-width:400px;margin:20px auto;display:block}
+@media(max-width:900px){table{font-size:9px}}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<div class="top">
+<h2 id="title">Gestion des Utilisateurs</h2>
+<select onchange="setLang(this.value)">
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+</div>
+
+<button class="btn add" id="addU">Ajouter utilisateur</button>
+
+<table>
+<tr>
+<th>N°</th><th>ID</th><th>Nom</th><th>Post-nom</th><th>Prénom</th>
+<th>Sexe</th><th>Âge</th><th>Adresse</th><th>Téléphone</th>
+<th>Email</th><th>Mot de passe</th><th>Pièce</th><th id="act">Actions</th>
+</tr>
+
+<tr>
+<td>0001</td><td>ID001</td><td>NKULU</td><td>MWEPU</td><td>Jean</td>
+<td>H</td><td>25</td><td>Lubumbashi</td><td>099000</td>
+<td>mail@mail.com</td><td>****</td><td>✔</td>
+<td>
+<button class="btn edit">Modifier</button>
+<button class="btn del">Supprimer</button>
+</td>
+</tr>
+
+<tr>
+<td>0002</td><td>ID002</td><td>Marie</td><td>KABILA</td><td>Anna</td>
+<td>F</td><td>23</td><td>Kolwezi</td><td>098000</td>
+<td>mail2@mail.com</td><td>****</td><td>✔</td>
+<td>
+<button class="btn edit">Modifier</button>
+<button class="btn del">Supprimer</button>
+</td>
+</tr>
+</table>
+
+<canvas id="pie"></canvas>
+
+</div>
+
+<script>
+/* --------- LANGUE --------- */
+const t={
+fr:["Gestion des Utilisateurs","Actions","Ajouter utilisateur"],
+en:["User Management","Actions","Add user"]
+};
+function setLang(l){
+title.innerText=t[l][0];
+act.innerText=t[l][1];
+addU.innerText=t[l][2];
+}
+
+/* --------- CAMEMBERT --------- */
+new Chart(document.getElementById("pie"),{
+type:'pie',
+data:{
+labels:["Hommes","Femmes"],
+datasets:[{
+data:[1,1],
+backgroundColor:["#2e7d32","#1976d2"]
+}]
+}
+});
+</script>
+<div>
+    <a href="Administrateur.html" id="back"> Retour</a>
+</div>
+
+</body>
+</html>

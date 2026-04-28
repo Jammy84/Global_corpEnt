@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Articles</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI}
+body{background:linear-gradient(135deg,#1f4037,#99f2c8);padding:15px}
+.card{background:#fff;border-radius:16px;padding:15px;max-width:1000px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+input,select{padding:7px;border-radius:6px;border:1px solid #ccc}
+.search{margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #ddd;padding:6px;text-align:center}
+th{background:#f2f2f2}
+.btn{padding:4px 6px;border:none;border-radius:6px;color:#fff;font-size:11px;cursor:pointer}
+.v{background:#2e7d32}.e{background:#1976d2}.d{background:#c62828}
+.badge{padding:3px 6px;border-radius:6px;font-size:10px;color:#fff}
+.wait{background:#f9a825}.ok{background:#2e7d32}
+a{display:block;text-align:center;margin-top:10px}
+@media(max-width:700px){table{font-size:10px}}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<div class="top">
+<h2 id="title">Administration des Articles</h2>
+<select onchange="setLang(this.value)">
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+</div>
+
+<div class="search">
+<input id="search" onkeyup="filter()" placeholder="Rechercher un article...">
+</div>
+
+<table id="t">
+<tr>
+<th id="h1">N°</th><th id="h2">Date</th><th id="h3">Marque</th><th id="h4">Détails</th>
+<th id="h5">Prix attaque</th><th id="h6">Prix final</th><th id="h7">Lieu</th>
+<th id="h8">Statut</th><th id="h9">Actions</th>
+</tr>
+
+<tr>
+<td>01</td><td>06/02/26</td><td>Toyota</td><td>Corolla 2018</td>
+<td>$7000</td><td>$6500</td><td>Lubumbashi</td>
+<td><span class="badge wait status">En attente</span></td>
+<td>
+<button class="btn v" onclick="validateRow(this)" id="b1">Valider</button>
+<button class="btn e" id="b2">Modifier</button>
+<button class="btn d" id="b3">Supprimer</button>
+</td>
+</tr>
+
+</table>
+
+<a href="Administrateur.html" id="back"> Retour</a>
+
+</div>
+
+<script>
+function filter(){
+let f=search.value.toLowerCase();
+document.querySelectorAll("#t tr:not(:first-child)").forEach(r=>{
+r.style.display=r.innerText.toLowerCase().includes(f)?"":"none";
+});
+}
+
+function validateRow(btn){
+let badge=btn.closest("tr").querySelector(".status");
+badge.innerText=currentLang=="fr"?"Validé":"Validated";
+badge.className="badge ok status";
+btn.style.display="none";
+}
+
+let currentLang="fr";
+const t={
+fr:["Administration des Articles","Rechercher un article...","N°","Date","Marque","Détails","Prix attaque","Prix final","Lieu","Statut","Actions","Valider","Modifier","Supprimer","⬅ Retour","En attente"],
+en:["Article Management","Search item...","No","Date","Brand","Details","Start price","Final price","Location","Status","Actions","Validate","Edit","Delete","⬅ Back","Pending"]
+};
+
+function setLang(l){
+currentLang=l;
+title.innerText=t[l][0];
+search.placeholder=t[l][1];
+[h1,h2,h3,h4,h5,h6,h7,h8,h9].forEach((e,i)=>e.innerText=t[l][i+2]);
+[b1,b2,b3].forEach((e,i)=>e.innerText=t[l][i+11]);
+back.innerText=t[l][14];
+document.querySelector(".status").innerText=t[l][15];
+}
+</script>
+
+</body>
+</html>

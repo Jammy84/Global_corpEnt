@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Corp - Verify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="{{ current_theme }}">
+    <div class="card" style="max-width: 400px; margin: 100px auto; text-align: center;">
+        <h2 style="color: var(--primary);">{{ _('enter_code') }}</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">{{ _('code_sent') }} <strong>{{ email }}</strong></p>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}<p class="flashes error">{{ message }}</p>{% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <input type="text" name="code" required maxlength="6"
+                style="text-align: center; font-size: 2.5em; letter-spacing: 10px; border: 2px solid var(--primary-light); border-radius: 12px; margin-bottom: 20px; color: var(--primary); font-family: monospace;">
+            <button type="submit" class="btn primary-btn" style="width: 100%; padding: 15px;">{{ _('valider')
+                }}</button>
+        </form>
+        <p style="margin-top: 20px;"><a href="{{ url_for('forgot_password') }}" style="color: var(--text-muted);">{{
+                _('resend_code') or 'Renvoyer le code' }}</a></p>
+    </div>
+</body>
+
+</html>

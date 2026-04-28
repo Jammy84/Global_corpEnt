@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('buyer') }} - Global Corp{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 1200px; width: 95%; margin: 0 auto;">
+    <h2>{{ _('buyer') }}</h2>
+
+    <!-- Sélecteur de tri global -->
+    <div class="global-sort"
+        style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
+        <label>{{ _('sort_by') }}:</label>
+        <select id="globalSortSelector" onchange="sortAllGrids(this.value)"
+            style="width: auto; padding: 5px; border-radius: 5px;">
+            <option value="name">{{ _('name_asc') }}</option>
+            <option value="date">{{ _('recent') }}</option>
+            <option value="price">{{ _('price') }}</option>
+        </select>
+    </div>
+
+    <!-- Affichage des articles par catégorie -->
+    {% if articles %}
+    {% set cats = articles|groupby('category.nom') %}
+    {% for cat_name, cat_articles in cats %}
+    <section class="category-section"
+        style="margin-bottom: 40px; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="color: var(--primary); margin: 0;">{{ _(cat_name) if cat_name else _('uncategorized') }}</h3>
+            <input type="text" placeholder="{{ _('search_category') }}"
+                onkeyup="filterCategory(this, 'grid-{{ loop.index }}')"
+                style="max-width: 250px; margin: 0; padding: 8px; border-radius: 8px;">
+        </div>
+
+        <div class="item-grid" id="grid-{{ loop.index }}"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            {% for article in cat_articles %}
+            <div class="item-card card" data-name="{{ article.name }}" data-price="{{ article.display_price }}"
+                data-date="{{ article.id }}">
+                <img src="{{ url_for('static', filename='uploads/' + article.image_url) if article.image_url else 'https://via.placeholder.com/150?text=Auto' }}"
+                    style="width: 100%; height: 150px; object-fit: cover; border-radius: 10px;">
+                <h4 style="margin: 10px 0 5px;">{{ article.name }}</h4>
+                <p class="price" style="font-weight: bold; color: var(--secondary);">{{ article.display_price }} $</p>
+                <form action="{{ url_for('stock.add_to_cart', article_id=article.id) }}" method="POST"
+                    style="background: none; box-shadow: none; padding: 0;">
+                    <button type="submit" class="btn primary-btn" style="width: 100%; margin-top: 10px;">🛒 {{
+                        _('add_to_cart') }}</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+    {% else %}
+    <div style="text-align: center; padding: 50px;">
+        <p style="color: var(--text-muted);">{{ _('no_vehicles') }}</p>
+        <a href="{{ url_for('index') }}" class="btn secondary-btn">{{ _('home') }}</a>
+    </div>
+    {% endif %}
+
+    <!-- Historique des achats -->
+    <div style="margin-top: 50px; background: rgba(0,0,0,0.02); padding: 30px; border-radius: 15px;">
+        <h3>{{ _('my_purchases') }}</h3>
+        <div class="item-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            {% if transactions %}
+            {% for t in transactions %}
+            <div class="item-card card" style="border-left: 5px solid var(--primary); padding: 15px;">
+                <h4 style="margin: 0;">{{ t.article.name }}</h4>
+                <p class="price" style="margin: 5px 0;">{{ t.amount }} $</p>
+                <small style="color: var(--text-muted);">{{ t.date.strftime('%Y-%m-%d %H:%M') }}</small>
+                <p style="font-size: 0.8em; color: var(--primary); margin-top: 5px;">{{ _('condition') }}: {{
+                    t.status|upper }}</p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="grid-column: 1 / -1; text-align: center;">{{ _('no_purchases') }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Filtrage dynamique des articles par catégorie
+    function filterCategory(input, gridId) {
+        let filter = input.value.toLowerCase();
+        let grid = document.getElementById(gridId);
+        let cards = grid.getElementsByClassName('item-card');
+        for (let card of cards) {
+            let name = card.getAttribute('data-name').toLowerCase();
+            card.style.display = name.includes(filter) ? "" : "none";
+        }
+    }
+
+    // Tri dynamique de tous les articles
+    function sortAllGrids(criteria) {
+        const grids = document.querySelectorAll('.item-grid');
+        grids.forEach(grid => {
+            let cards = Array.from(grid.getElementsByClassName('item-card'));
+            cards.sort((a, b) => {
+                if (criteria === 'name') {
+                    return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
+                } else if (criteria === 'price') {
+                    return parseFloat(a.getAttribute('data-price')) - parseFloat(b.getAttribute('data-price'));
+                } else if (criteria === 'date') {
+                    return parseInt(b.getAttribute('data-date')) - parseInt(a.getAttribute('data-date'));
+                }
+                return 0;
+            });
+            cards.forEach(card => grid.appendChild(card));
+        });
+    }
+</script>
+{% endblock %}

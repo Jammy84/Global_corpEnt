@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Connexion Global Corporation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="{{ current_theme }}">
+    <form method="POST" action="{{ url_for('auth.login') }}" class="card">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="GOBAL CORPORATION" style="width: 80px;"
+                onerror="this.src='https://via.placeholder.com/80?text=GC'">
+        </div>
+        <h2>{{ _('login') }}</h2>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="flashes error">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <input type="text" name="username" placeholder="{{ _('username') }}" required>
+        <input type="password" name="password" placeholder="{{ _('password') }}" required>
+
+        <button type="submit" class="primary-btn" id="submitBtn" disabled style="opacity: 0.6; cursor: not-allowed;">{{
+            _('login') }}</button>
+
+        <div style="margin-top: 15px; text-align: center; display: flex; flex-direction: column; gap: 10px;">
+            <a href="{{ url_for('auth.forgot_password') }}">{{ _('forgot_password') }}</a>
+            <a href="{{ url_for('auth.register') }}">{{ _('register') }}</a>
+        </div>
+    </form>
+
+    <!-- Modal des Conditions d'Utilisation -->
+    <div class="modal-overlay active" id="tosModal">
+        <div class="modal-content">
+            <h3>{{ _('tos') }}</h3>
+            <div class="tos-text">
+                <p>{{ _('subtitle') }}</p>
+                <p>{{ _('tagline') }}</p>
+            </div>
+            <div class="modal-actions">
+                <button class="secondary-btn" id="btnReject" type="button">{{ _('reject') }}</button>
+                <button class="primary-btn" id="btnAccept" type="button">{{ _('accept') }}</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Succès d'Inscription (Username) -->
+    {% if session.get('just_registered_username') %}
+    <div class="modal-overlay active" id="successModal">
+        <div class="modal-content" style="text-align: center;">
+            <h3 style="color: var(--primary);">🎉 Compte créé avec succès !</h3>
+            <p>Voici votre nom d'utilisateur généré automatiquement :</p>
+            <div
+                style="background: #f1f1f1; padding: 15px; border-radius: 10px; font-size: 24px; font-weight: bold; margin: 20px 0; letter-spacing: 1px;">
+                {{ session.pop('just_registered_username') }}
+            </div>
+            <p style="font-size: 0.9em; color: var(--text-muted);">Veuillez le noter précieusement pour vous connecter.
+            </p>
+            <div class="modal-actions">
+                <button class="primary-btn" onclick="document.getElementById('successModal').classList.remove('active')"
+                    type="button">Compris !</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const modal = document.getElementById("tosModal");
+            const btnAccept = document.getElementById("btnAccept");
+            const btnReject = document.getElementById("btnReject");
+            const submitBtn = document.getElementById("submitBtn");
+
+            // Check if ToS already accepted
+            if (localStorage.getItem('tos_accepted_globalcorp') === 'true') {
+                modal.classList.remove("active");
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+                submitBtn.style.cursor = "pointer";
+            }
+
+            btnAccept.addEventListener("click", function () {
+                localStorage.setItem('tos_accepted_globalcorp', 'true');
+                modal.classList.remove("active");
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+                submitBtn.style.cursor = "pointer";
+            });
+
+            btnReject.addEventListener("click", function () {
+                window.location.href = "{{ url_for('index') }}"; // Retour à l'accueil
+            });
+        });
+    </script>
+</body>
+
+</html>

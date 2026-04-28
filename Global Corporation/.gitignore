@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Instance & Database
+instance/
+*.db
+
+# Uploads (on ne veut pas les images de test sur GitHub)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Environnement
+.env

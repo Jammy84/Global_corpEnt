@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transactions</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI}
+body{background:linear-gradient(135deg,#1f4037,#99f2c8);padding:15px}
+.card{background:#fff;border-radius:14px;padding:15px;max-width:1200px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.top{display:flex;justify-content:space-between;align-items:center}
+input,select{padding:6px;border-radius:6px;border:1px solid #ccc}
+.search{margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #ddd;padding:6px;text-align:center}
+th{background:#f2f2f2}
+.total{margin:10px 0;font-weight:bold;text-align:right}
+canvas{max-width:700px;margin:20px auto}
+a{display:block;text-align:center;margin-top:10px}
+@media(max-width:900px){table{font-size:10px}}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<div class="top">
+<h2 id="title">Supervision des Transactions</h2>
+<select onchange="setLang(this.value)">
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+</div>
+
+<div class="search">
+<input id="search" onkeyup="filter()" placeholder="Rechercher transaction...">
+</div>
+
+<table id="t">
+<tr>
+<th id="h1">Article</th>
+<th id="h2">Prix ($)</th>
+<th id="h3">Prix (CDF)</th>
+<th id="h4">Paiement</th>
+<th id="h5">Date</th>
+<th id="h6">Libellé</th>
+<th id="h7">Lieu</th>
+<th id="h8">Vendeur</th>
+<th id="h9">Acheteur</th>
+</tr>
+
+<tr class="row">
+<td>Corolla</td><td class="usd">6500</td><td>18 200 000</td><td>Carte</td>
+<td>06/02/26</td><td>Vente voiture</td><td>Lubumbashi</td><td>Jean</td><td>Paul</td>
+</tr>
+
+<tr class="row">
+<td>Pneu</td><td class="usd">300</td><td>840 000</td><td>Cash</td>
+<td>05/02/26</td><td>Accessoire</td><td>Kolwezi</td><td>Marie</td><td>Anne</td>
+</tr>
+
+</table>
+
+<div class="total" id="total">Budget total : $6800</div>
+
+<canvas id="chart"></canvas>
+
+<a href="Administrateur.html" id="back"> Retour</a>
+
+</div>
+
+<script>
+/* -------- Recherche -------- */
+function filter(){
+let f=search.value.toLowerCase();
+document.querySelectorAll(".row").forEach(r=>{
+r.style.display=r.innerText.toLowerCase().includes(f)?"":"none";
+});
+}
+
+/* -------- Total auto -------- */
+let sum=0;
+document.querySelectorAll(".usd").forEach(x=>sum+=parseFloat(x.innerText));
+total.innerText="Budget total : $"+sum;
+
+/* -------- Langue -------- */
+const t={
+fr:["Supervision des Transactions","Rechercher transaction...","Article","Prix ($)","Prix (CDF)","Paiement","Date","Libellé","Lieu","Vendeur","Acheteur","Budget total : $","⬅ Retour"],
+en:["Transaction Supervision","Search transaction...","Item","Price ($)","Price (CDF)","Payment","Date","Label","Location","Seller","Buyer","Total budget : $","⬅ Back"]
+};
+function setLang(l){
+title.innerText=t[l][0];
+search.placeholder=t[l][1];
+[h1,h2,h3,h4,h5,h6,h7,h8,h9].forEach((e,i)=>e.innerText=t[l][i+2]);
+total.innerText=t[l][11]+sum;
+back.innerText=t[l][12];
+}
+
+/* -------- Graphique -------- */
+new Chart(document.getElementById("chart"),{
+type:'bar',
+data:{
+labels:["Corolla","Pneu"],
+datasets:[{
+label:"Transactions ($)",
+data:[6500,300],
+backgroundColor:"#2e7d32"
+}]
+}
+});
+</script>
+
+</body>
+</html>

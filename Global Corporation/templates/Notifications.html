@@ -1,0 +1,23 @@
+{% extends "Acueil.html" %}
+{% block content %}
+<div class="card" style="margin-top: 100px; max-width: 800px; margin-left: auto; margin-right: auto;">
+    <h2>Notifications</h2>
+    <div class="notif-list">
+        {% if notifications %}
+        {% for n in notifications %}
+        <div class="notif-item {% if not n.is_read %}unread{% endif %}"
+            style="padding: 15px; border-bottom: 1px solid #ddd; position: relative;">
+            <p>{{ n.message }}</p>
+            <small>{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            {% if not n.is_read %}
+            <span class="badge"
+                style="background: var(--primary); color: white; border-radius: 50%; width: 10px; height: 10px; display: inline-block; position: absolute; top: 15px; right: 15px;"></span>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p>Aucune notification.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

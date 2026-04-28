@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Achats - Global Corp{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 900px; margin: 0 auto;">
+    <h1 style="color: var(--primary); margin-bottom: 20px;">🧾 Mes Achats</h1>
+
+    {% if purchases %}
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid var(--primary);">
+                <th style="text-align: left; padding: 12px;">Article</th>
+                <th style="text-align: left; padding: 12px;">Montant</th>
+                <th style="text-align: left; padding: 12px;">Statut</th>
+                <th style="text-align: left; padding: 12px;">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in purchases %}
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <td style="padding: 12px;">{{ p.article.name if p.article else '—' }}</td>
+                <td style="padding: 12px; font-weight: bold; color: var(--secondary);">{{ p.amount }} $</td>
+                <td style="padding: 12px;">
+                    {% if p.status == 'valide' %}
+                    <span style="color: #22c55e;">✅ Validé</span>
+                    {% elif p.status == 'en_attente' %}
+                    <span style="color: #f59e0b;">⏳ En attente</span>
+                    {% else %}
+                    <span style="color: #ef4444;">❌ Annulé</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px; color: var(--text-muted);">{{ p.date.strftime('%d/%m/%Y') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; color: var(--text-muted); margin-top: 40px;">
+        Vous n'avez encore effectué aucun achat.
+    </p>
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('stock.acheteur') }}" class="btn primary-btn">Parcourir le catalogue</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

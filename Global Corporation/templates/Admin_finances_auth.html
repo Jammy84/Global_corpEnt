@@ -1,0 +1,22 @@
+{% extends "Acueil.html" %}
+{% block content %}
+<div class="card"
+    style="margin-top: 100px; max-width: 500px; margin-left: auto; margin-right: auto; text-align: center;">
+    <h2>🔒 Vérification de Sécurité</h2>
+    <p>Veuillez confirmer votre mot de passe pour accéder aux données financières et au budget.</p>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="flashes error">
+        {% for msg in messages %}<p>{{ msg }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('admin_finances') }}" method="POST">
+        <input type="password" name="password" placeholder="Votre mot de passe SuperAdmin" required
+            style="width: 100%; margin-bottom: 20px;">
+        <button type="submit" class="btn primary-btn" style="width: 100%;">Accéder aux Finances</button>
+    </form>
+</div>
+{% endblock %}

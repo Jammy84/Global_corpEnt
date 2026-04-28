@@ -1,0 +1,110 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Gestion Stock - Global Corp{% endblock %}
+
+{% block admin_content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+    <h2 style="margin: 0;">{{ _('stock_mgmt') }}</h2>
+    <div style="display: flex; gap: 10px;">
+        <span class="badge" style="background: var(--secondary-light); color: var(--secondary);">{{ (disponible|length)
+            + (vendu|length) + (en_attente|length) }} Articles au total</span>
+    </div>
+</div>
+
+<!-- Rappel visuel pour les articles à valider -->
+<section
+    style="margin-bottom: 40px; background: rgba(255, 230, 109, 0.05); padding: 25px; border-radius: 15px; border: 1px dashed var(--secondary);">
+    <h3 style="color: var(--secondary); margin-top: 0; display: flex; align-items: center; gap: 10px;">
+        ⚠️ {{ _('waiting_validation') }} ({{ en_attente|length }})
+    </h3>
+
+    <div class="item-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 20px;">
+        {% for article in en_attente %}
+        <div class="item-card card"
+            style="padding: 15px; display: flex; flex-direction: column; gap: 12px; background: white;">
+            <img src="{{ url_for('static', filename='uploads/' + article.image_url) if article.image_url else 'https://via.placeholder.com/150' }}"
+                style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px;">
+            <div>
+                <h4 style="margin: 0; color: var(--text-dark);">{{ article.name }}</h4>
+                <p style="font-size: 0.85em; color: var(--text-muted); margin: 5px 0;">Vendeur: <b>{{
+                        article.seller.username }}</b></p>
+                <b style="color: var(--primary); font-size: 1.1em;">{{ article.price }} $</b>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: auto;">
+                <!-- Validation -->
+                <form action="{{ url_for('admin.validate_article', article_id=article.id) }}" method="POST"
+                    style="flex: 1; background: none; box-shadow: none; padding: 0;">
+                    <button type="submit" class="btn primary-btn" style="width: 100%; font-size: 11px; padding: 10px;">✅
+                        {{ _('validate') }}</button>
+                </form>
+                <!-- Rejet / Suppression -->
+                <form action="{{ url_for('admin.reject_article', article_id=article.id) }}" method="POST"
+                    style="flex: 1; background: none; box-shadow: none; padding: 0;">
+                    <button type="submit" class="btn secondary-btn"
+                        style="width: 100%; font-size: 11px; padding: 10px;">❌ {{ _('reject') }}</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); font-style: italic; text-align: center; width: 100%;">Félicitations ! Aucun
+            article en attente de validation.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Tableau exhaustif du stock (Disponible + Vendu) -->
+<section>
+    <h3
+        style="color: var(--primary); border-bottom: 2px solid var(--primary); display: inline-block; padding-bottom: 5px; margin-bottom: 20px;">
+        {{ _('all_articles') }}
+    </h3>
+
+    <div class="card"
+        style="padding: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead style="background: rgba(0,0,0,0.02); border-bottom: 1px solid rgba(0,0,0,0.05);">
+                <tr>
+                    <th style="padding: 15px;">{{ _('item') }}</th>
+                    <th style="padding: 15px;">Vendeur</th>
+                    <th style="padding: 15px;">Stats</th>
+                    <th style="padding: 15px;">{{ _('status') }}</th>
+                    <th style="padding: 15px; text-align: right;">{{ _('actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set all_stock = disponible + vendu %}
+                {% for article in all_stock %}
+                <tr style="border-bottom: 1px solid rgba(0,0,0,0.02);">
+                    <td style="padding: 15px;">
+                        <b style="color: var(--text-dark);">{{ article.name }}</b><br>
+                        <small style="color: var(--primary); font-weight: bold;">{{ article.price }} $</small>
+                    </td>
+                    <td style="padding: 15px;"><small>{{ article.seller.username }}</small></td>
+                    <td style="padding: 15px;">
+                        <small style="display: block;">👁 {{ article.views }} vues</small>
+                        <small style="display: block;">❤️ {{ article.likes }} likes</small>
+                    </td>
+                    <td style="padding: 15px;">
+                        <span
+                            class="badge {% if article.status == 'disponible' %}badge-success{% else %}badge-warning{% endif %}"
+                            style="padding: 4px 10px; border-radius: 10px; font-size: 0.8em;">
+                            {{ article.status|upper }}
+                        </span>
+                    </td>
+                    <td style="padding: 15px; text-align: right;">
+                        <form action="{{ url_for('admin.delete_article', article_id=article.id) }}" method="POST"
+                            onsubmit="return confirm('Désactiver ou supprimer cet article ?')"
+                            style="display:inline; background: none; box-shadow: none; padding: 0;">
+                            <button type="submit" class="btn secondary-btn"
+                                style="padding: 6px 15px; font-size: 12px;">🗑️ {{ _('delete') }}</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

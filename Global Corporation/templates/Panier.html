@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ _('cart') }} - Global Corp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="{{ current_theme }}">
+    <header>
+        <div class="header-content">
+            <div class="logo-container">
+                <a href="{{ url_for('index') }}">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="GC" class="main-logo"
+                        onerror="this.src='https://via.placeholder.com/80?text=GC'">
+                </a>
+            </div>
+            <div class="top-nav">
+                <div class="dropdown">
+                    <button class="dropbtn">🌐</button>
+                    <div class="dropdown-content">
+                        <a href="{{ url_for('set_lang', lang='fr') }}">FR</a>
+                        <a href="{{ url_for('set_lang', lang='en') }}">EN</a>
+                        <a href="{{ url_for('set_lang', lang='zh') }}">ZH</a>
+                        <a href="{{ url_for('set_lang', lang='pt') }}">PT</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="dropbtn">🎨</button>
+                    <div class="dropdown-content">
+                        <a href="{{ url_for('set_theme', theme='theme-light') }}">☀️</a>
+                        <a href="{{ url_for('set_theme', theme='theme-dark') }}">🌙</a>
+                        <a href="{{ url_for('set_theme', theme='theme-yellow') }}">● Jaune</a>
+                        <a href="{{ url_for('set_theme', theme='theme-green') }}">● Vert</a>
+                        <a href="{{ url_for('set_theme', theme='theme-blue') }}">● Bleu</a>
+                        <a href="{{ url_for('set_theme', theme='theme-grey') }}">● Gris</a>
+                    </div>
+                </div>
+                <a href="{{ url_for('stock.acheteur') }}" class="nav-link">{{ _('buy') }}</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="card" style="margin-top: 100px; max-width: 800px;">
+        <h2>{{ _('cart') }}</h2>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="flashes success">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="item-list">
+            {% if cart and cart.items %}
+            {% for item in cart.items %}
+            <div class="item">
+                <div style="display: flex; gap: 20px; align-items: center;">
+                    <img src="{{ url_for('static', filename='uploads/' + item.article.image_url) if item.article.image_url else 'https://via.placeholder.com/100' }}"
+                        style="width: 80px; height: 80px; border-radius: 10px; object-fit: cover;">
+                    <div style="flex: 1;">
+                        <h4>{{ item.article.name }}</h4>
+                        <p>{{ item.article.display_price }} $</p>
+                    </div>
+                    <form action="{{ url_for('stock.remove_from_cart', item_id=item.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <button type="submit" class="secondary-btn" style="width: auto; padding: 5px 10px;">{{
+                            _('supprimer') }}</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div style="margin-top: 30px; text-align: right;">
+                <h3>Total: {{ cart.items|sum(attribute='article.display_price') }} $</h3>
+                <form action="{{ url_for('stock.validate_cart') }}" method="POST" style="display: inline-block;">
+                    <button type="submit" class="primary-btn">{{ _('validate_cart') }}</button>
+                </form>
+            </div>
+            {% else %}
+            <p>{{ _('cart_empty') }}</p>
+            <a href="{{ url_for('stock.acheteur') }}" class="btn primary-btn">{{ _('buy') }}</a>
+            {% endif %}
+        </div>
+    </main>
+
+    <style>
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropbtn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--primary);
+            padding: 10px;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: var(--card-bg);
+            min-width: 120px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .dropdown-content a {
+            color: var(--text-dark);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .dropdown-content a:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 30px;
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            z-index: 999;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-logo {
+            height: 50px;
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+    </style>
+</body>
+
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ _('payment_method') }} - Global Corp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ current_theme }}">
+    <header>
+        <div class="header-content">
+            <div class="logo-container">
+                <a href="{{ url_for('accueil') }}">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="GC" class="main-logo" onerror="this.src='https://via.placeholder.com/80?text=GC'">
+                </a>
+            </div>
+            <div class="top-nav">
+                <!-- Dropdowns like in Panier.html... omitted for brevity or added properly -->
+            </div>
+        </div>
+    </header>
+
+    <main class="card" style="margin-top: 100px; max-width: 800px;">
+        <h2>{{ _('payment_method') }}</h2>
+        <p style="font-size: 1.2rem; font-weight: 700; color: var(--primary);">Total à payer : {{ total }} $</p>
+
+        <div class="personal-info" style="text-align: left; margin: 20px 0; border: 1px dashed var(--primary); padding: 15px; border-radius: 10px;">
+            <h4>Vos coordonnées :</h4>
+            <p style="text-align: left; margin-bottom: 5px;"><strong>Nom :</strong> {{ user.nom }} {{ user.post_nom }} {{ user.prenom }}</p>
+            <p style="text-align: left; margin-bottom: 5px;"><strong>Téléphone :</strong> {{ user.phone }}</p>
+            <p style="text-align: left; margin-bottom: 5px;"><strong>Email :</strong> {{ user.email }}</p>
+        </div>
+
+        <div class="payment-options" style="display: flex; flex-direction: column; gap: 15px;">
+            <div class="payment-card">
+                <h3>Option 1: {{ _('bank_transfer') }}</h3>
+                <p>{{ _('bank_info') }} <strong>FR76 1234 5678 9012 3456 7890 123</strong></p>
+                <form action="{{ url_for('confirm_payment', method='virement') }}" method="POST">
+                    <button type="submit" class="btn primary-btn">Confirmer le virement</button>
+                </form>
+            </div>
+
+            <div class="payment-card">
+                <h3>Option 2: {{ _('card_payment') }}</h3>
+                <p>Paiement sécurisé via Carte Bancaire ou VISA.</p>
+                <form action="{{ url_for('confirm_payment', method='carte') }}" method="POST">
+                    <button type="submit" class="btn primary-btn">Payer par Carte</button>
+                </form>
+            </div>
+
+            <div class="payment-card">
+                <h3>Option 3: {{ _('cash_payment') }}</h3>
+                <p>{{ _('office_address') }} <strong>123 Avenue de l'Excellence, Kinshasa, RDC</strong></p>
+                <form action="{{ url_for('confirm_payment', method='cash') }}" method="POST">
+                    <button type="submit" class="btn primary-btn">Payer en Cash au bureau</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .payment-card { border: 1px solid #ddd; padding: 20px; border-radius: 15px; background: #fff; transition: 0.3s; }
+        .payment-card:hover { border-color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .payment-card h3 { color: var(--primary); margin-bottom: 10px; }
+        .payment-card p { text-align: left; }
+        header { position: fixed; top: 0; left: 0; right: 0; padding: 15px 30px; background: var(--card-bg); backdrop-filter: blur(15px); z-index: 999; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .header-content { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .main-logo { height: 50px; }
+    </style>
+</body>
+</html>

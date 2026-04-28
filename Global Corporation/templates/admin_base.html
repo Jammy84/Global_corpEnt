@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    /* Mise en page de l'espace administration */
+    .admin-layout {
+        display: flex;
+        min-height: 80vh;
+        gap: 30px;
+    }
+
+    /* Barre latérale de navigation admin */
+    .sidebar {
+        width: 250px;
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        height: fit-content;
+    }
+
+    .sidebar-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .sidebar-user-pic {
+        font-size: 3em;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .sidebar-user-name {
+        font-weight: bold;
+        display: block;
+        color: var(--text-dark);
+    }
+
+    .sidebar-user-role {
+        font-size: 0.8em;
+        color: var(--secondary);
+        text-transform: uppercase;
+    }
+
+    /* Liens de la sidebar */
+    .sidebar nav a {
+        display: block;
+        padding: 12px 15px;
+        margin-bottom: 8px;
+        color: var(--text-dark);
+        text-decoration: none;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+    .sidebar nav a:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .sidebar nav a.active {
+        background: var(--primary);
+        color: white;
+        font-weight: bold;
+    }
+
+    /* Contenu principal déporté sur la droite */
+    .admin-main {
+        flex: 1;
+    }
+
+    /* Styles pour les badges de statut */
+    .badge {
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+
+    .badge-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .badge-warning {
+        background: #fef9c3;
+        color: #854d0e;
+    }
+
+    .badge-error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+</style>
+{% block admin_extra_css %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <!-- Barre latérale commune à tout l'admin -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-user-pic">👨‍💼</span>
+            <span class="sidebar-user-name">{{ current_user.prenom }} {{ current_user.nom }}</span>
+            <span class="sidebar-user-role">{{ current_user.role }}</span>
+        </div>
+        <nav>
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">📊 {{ _('overview') }}</a>
+            <a href="{{ url_for('admin.stock') }}"
+                class="{% if request.endpoint == 'admin.stock' %}active{% endif %}">📦 {{ _('stock_mgmt') }}</a>
+            <a href="{{ url_for('admin.users') }}"
+                class="{% if request.endpoint == 'admin.users' %}active{% endif %}">👥 {{ _('users') }}</a>
+            <a href="{{ url_for('admin.finances') }}"
+                class="{% if request.endpoint == 'admin.finances' %}active{% endif %}">💰 {{ _('finances') }}</a>
+
+            <hr style="opacity: 0.1; margin: 20px 0;">
+
+            {% if current_user.role == 'superadmin' %}
+            <a href="{{ url_for('auth.register') }}" style="border: 1px dashed var(--primary); text-align: center;">+ {{
+                _('create_admin') }}</a>
+            {% endif %}
+        </nav>
+    </aside>
+
+    <!-- Zone d'affichage du contenu spécifique à la page admin -->
+    <section class="admin-main">
+        {% block admin_content %}{% endblock %}
+    </section>
+</div>
+{% endblock %}
